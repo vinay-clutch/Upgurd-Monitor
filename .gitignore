@@ -1,0 +1,65 @@
+# =========================================
+# UpGuard Monorepo - .gitignore
+# =========================================
+
+# Environment files - NEVER COMMIT (contain API keys, passwords)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Node modules - run npm install after cloning
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+build/
+**/dist/
+**/build/
+
+# TypeScript build cache
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+# Prisma generated client (auto-generated on npx prisma generate)
+Backend/src/generated/
+Backend/prisma/generated/
+**/.prisma/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor configs
+.vscode/
+.idea/
+*.suo
+*.sw?
+
+# Vite temp files
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Temporary test scripts
+testPG.js
+test_*.ts
+scratch/
+
+# Docker (not needed locally)
+Dockerfile
+Dockerfile.*
+docker-compose.yml
+.dockerignore
+
+# Prisma gen logs
+prisma_gen_log.txt

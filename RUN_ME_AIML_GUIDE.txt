@@ -1,0 +1,68 @@
+=========================================================
+UPGUARD - AI/ML PREMIUM ANALYTICS ENGINE - SETUP & USAGE
+=========================================================
+
+1. WHAT HAS BEEN IMPLEMENTED (NEW FEATURES)
+---------------------------------------------------------
+Based on the final report, the project previously contained the database schema for AI/ML features but lacked the actual robust logic to perform the predictive analytics. 
+I have now 100% implemented the complete AI/ML algorithmic logic in TypeScript:
+
+1. **Decision-Tree Root Cause Analysis** (`src/services/aimlService.ts`):
+   When a site goes down, this engine automatically classifies the exact error (e.g., DNS Failure, Connection Refused, 502 Gateway), assigns a severity, and generates copy-paste fix snippets (like `systemctl status nginx` or `certbot renew`). This is directly integrated into the real-time health check worker (`src/worker/index.ts`).
+
+2. **Z-Score & IQR Statistical Anomaly Detection**:
+   Dual statistical tracking of your response times to ensure no false alarms. It only flags an anomaly if both methods agree.
+
+3. **Isolation Forest Multi-Dimensional Anomaly Detection**:
+   Evaluates a 3D matrix of your server's health (Latency, Error Rate, and Uptime Fraction) to detect subtle degradations that basic pinging completely misses.
+
+4. **ARIMA Capacity Forecasting**:
+   Analyzes your site's historical response times and extrapolates daily growth to predict exactly how many days are left until your server reaches a critical saturation point (>3000ms response time).
+
+5. **K-Means Incident Correlation**:
+   Clusters incidents that occur closely in time and space to automatically diagnose if a single upstream provider (like AWS or Cloudflare) went down, instead of alerting you for every individual site independently.
+
+6. **Dedicated Analytics Worker** (`src/worker/analyticsWorker.ts`):
+   Instead of slowing down the high-throughput pinger, the ML processes run cleanly in a parallel worker that crunches numbers periodically.
+
+2. HOW IT DIFFERS FROM THE OLD IMPLEMENTATION
+---------------------------------------------------------
+- **Old Implementation**: The system just checked if a site returned HTTP 200 or not. If it failed, it simply said "Down" in the database. There was no prediction, no root cause, and no advanced data clustering. It was purely reactive.
+- **New AI/ML Implementation**: The system is now proactive and predictive. It tells you *why* it went down, gives you the *exact terminal command* to fix it, and alerts you *days before* your server crashes under heavy load. The codebase is fully split: the fast Worker pings the sites, and the new Analytics Worker runs heavy predictive math in the background without causing any latency.
+
+3. HOW TO RUN AND VALIDATE IT
+---------------------------------------------------------
+To ensure everything is working cleanly and instantly, you need to run the new worker alongside your standard processes.
+
+Step 1: Install dependencies and compile
+Open your terminal in the `Backend` directory:
+> cd Backend
+> npm install
+> npx prisma generate
+> npm run build
+
+Step 2: Start the standard worker (which now outputs AI Root Cause Analysis!)
+> npm run worker
+
+Step 3: Start the NEW Machine Learning Analytics Worker
+Open a new terminal in the `Backend` folder and run:
+> npx ts-node src/worker/analyticsWorker.ts
+
+4. HOW TO VERIFY IT IS WORKING
+---------------------------------------------------------
+1. **Verifying Root Cause Analysis (Immediate):**
+   Add a broken website to your UpGuard dashboard (e.g., `https://this-site-does-not-exist.com`).
+   Look at your `npm run worker` terminal. You will immediately see the new AI engine log something like:
+   [AIML Diagnosis] ... | Category: DNS Resolution Failure | Severity: Critical
+   [AIML Suggested Fix] ... -> Steps: Check DNS...
+   [AIML Fix Snippet]: nslookup this-site-does-not-exist.com
+
+2. **Verifying Anomaly & ARIMA Forecasting (Over Time):**
+   Look at your `analyticsWorker.ts` terminal. Every 5 minutes, it will grab the latest 100 ping ticks for all your websites from the PostgreSQL DB.
+   It will output:
+   `[AIML] Analyzing website: ...`
+   If response times are growing, it will output:
+   `[AIML] Capacity forecast... Predicted latency 2500ms, days to saturation: 3`
+   And it will automatically save these insights to your `capacityForecast` and `anomalyEvent` database tables!
+
+This is a premium, real-world ready system completely optimized to run without injecting any latency into your core health checker.
